@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#214f43">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Keller Lüftungshelfer</title>
+  <style>
+    :root{
+      --bg:#edf4f1;--card:#fff;--text:#18312a;--muted:#687a73;--line:#d9e5df;
+      --brand:#214f43;--brand2:#2f6d5c;--ok:#176b43;--warn:#8b6300;--bad:#9a302a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#e7f1ed 0,#f5f8f7 55%,#eef4f1 100%);
+      color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+    .app{max-width:760px;margin:auto;padding:20px 14px calc(30px + env(safe-area-inset-bottom))}
+    .hero{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:24px;border-radius:26px;
+      box-shadow:0 16px 35px rgba(24,58,49,.18)}
+    .hero h1{margin:0 0 8px;font-size:clamp(1.8rem,6vw,2.7rem)}
+    .hero p{margin:0;opacity:.88}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:19px;margin-top:16px;
+      box-shadow:0 10px 24px rgba(30,64,53,.07)}
+    h2{font-size:1.15rem;margin:0 0 14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:560px){.grid{grid-template-columns:1fr}}
+    label{font-size:.9rem;font-weight:750;display:block;margin-bottom:7px}
+    .field{position:relative}
+    input{width:100%;padding:14px 50px 14px 14px;border:1px solid #b7c9c1;border-radius:14px;font-size:1.15rem;color:var(--text)}
+    input:focus{outline:3px solid rgba(47,109,92,.14);border-color:var(--brand2)}
+    .unit{position:absolute;right:14px;bottom:15px;color:var(--muted)}
+    button{border:0;border-radius:14px;padding:14px 16px;font-size:1rem;font-weight:800;cursor:pointer}
+    .primary{width:100%;margin-top:14px;background:var(--brand);color:#fff}
+    .secondary{background:#edf4f1;color:var(--brand);border:1px solid var(--line)}
+    .weather-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .weather-top button{padding:10px 12px}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}
+    @media(max-width:560px){.metrics{grid-template-columns:1fr 1fr}.metrics .wide{grid-column:1/-1}}
+    .metric{background:#f5f9f7;border-radius:15px;padding:13px;text-align:center}
+    .metric small{display:block;color:var(--muted)}
+    .metric strong{display:block;font-size:1.15rem;margin-top:5px}
+    .status{font-size:.88rem;color:var(--muted);margin-top:10px}
+    .result{border-radius:20px;padding:24px 18px;text-align:center}
+    .result .light{font-size:3.2rem}
+    .result h3{font-size:1.8rem;margin:5px 0 8px}
+    .good{background:#e5f5eb;color:#145b37}.warn{background:#fff4d7;color:#755300}.bad{background:#fae7e5;color:#782b25}
+    .details{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .detail{border:1px solid var(--line);border-radius:14px;padding:12px}
+    .detail small{display:block;color:var(--muted);margin-bottom:4px}
+    .install{display:none;margin-top:16px;background:#f7fbf9;border:1px dashed #9cb8ad}
+    .note{font-size:.88rem;line-height:1.5;color:var(--muted)}
+    footer{text-align:center;color:var(--muted);font-size:.78rem;padding:22px 5px}
+  </style>
+</head>
+<body>
+<main class="app">
+  <section class="hero">
+    <h1>🌬️ Keller Lüftungshelfer</h1>
+    <p>Edenkoben · Lüften nach absoluter Luftfeuchtigkeit</p>
+  </section>
+
+  <section id="installCard" class="card install">
+    <h2>📲 App installieren</h2>
+    <p class="note">Installiere den Lüftungshelfer auf deinem Gerät und starte ihn später direkt vom Startbildschirm.</p>
+    <button id="installBtn" class="primary">App installieren</button>
+  </section>
+
+  <section class="card">
+    <h2>🏠 Kellerwerte</h2>
+    <div class="grid">
+      <div>
+        <label for="insideTemp">Temperatur</label>
+        <div class="field"><input id="insideTemp" inputmode="decimal" type="number" step="0.1"><span class="unit">°C</span></div>
+      </div>
+      <div>
+        <label for="insideRh">Relative Luftfeuchtigkeit</label>
+        <div class="field"><input id="insideRh" inputmode="numeric" type="number" min="1" max="100" step="1"><span class="unit">%</span></div>
+      </div>
+    </div>
+    <button class="primary" id="checkBtn">Lüftung prüfen</button>
+  </section>
+
+  <section class="card">
+    <div class="weather-top">
+      <div>
+        <h2 style="margin-bottom:3px">🌤️ Außenwerte</h2>
+        <div class="note">Edenkoben, Rheinland-Pfalz</div>
+      </div>
+      <button class="secondary" id="refreshBtn">↻ Aktualisieren</button>
+    </div>
+    <div class="metrics">
+      <div class="metric"><small>Temperatur</small><strong id="outsideTemp">–</strong></div>
+      <div class="metric"><small>Luftfeuchte</small><strong id="outsideRh">–</strong></div>
+      <div class="metric wide"><small>Stand</small><strong id="weatherTime">–</strong></div>
+    </div>
+    <div class="status" id="status">Wetterdaten werden geladen …</div>
+  </section>
+
+  <section class="card">
+    <h2>💧 Empfehlung</h2>
+    <div id="result" class="result warn">
+      <div class="light">⏳</div>
+      <h3>Wird berechnet</h3>
+      <div>Bitte einen Moment warten.</div>
+    </div>
+    <div class="details">
+      <div class="detail"><small>Keller absolut</small><strong id="insideAbs">–</strong></div>
+      <div class="detail"><small>Außen absolut</small><strong id="outsideAbs">–</strong></div>
+    </div>
+    <p class="note">Entscheidend ist der tatsächliche Wassergehalt der Luft. Warme Sommerluft kann trotz niedriger relativer Luftfeuchte mehr Wasser enthalten als kühle Kellerluft.</p>
+  </section>
+
+  <footer>Wetterdaten: Open-Meteo · Die Empfehlung ist eine praktische Orientierung.</footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
