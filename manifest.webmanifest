@@ -1,0 +1,18 @@
+{
+  "name": "Keller Lüftungshelfer Edenkoben",
+  "short_name": "Kellerlüften",
+  "description": "Lüftungsempfehlung für den Keller anhand der absoluten Luftfeuchtigkeit.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#edf4f1",
+  "theme_color": "#214f43",
+  "lang": "de",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
